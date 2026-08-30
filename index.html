@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyMate — Student Study Planner</title>
+    <meta name="description" content="A clean, modern, and responsive Student Study Planner website built with HTML, CSS, and vanilla JavaScript." />
+    <meta property="og:title" content="StudyMate — Student Study Planner" />
+    <meta property="og:description" content="A clean, modern, and responsive Student Study Planner website built with HTML, CSS, and vanilla JavaScript." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- App Top Navigation Header -->
+    <header class="app-header" id="appHeader">
+      <div class="header-container">
+        <a href="#dashboard" class="brand-group" data-nav-target="dashboard" id="brandLogoLink">
+          <div class="brand-logo-icon">🎓</div>
+          <div class="brand-text">
+            <span class="brand-title">StudyMate</span>
+            <span class="brand-subtitle">Student Study Planner</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="main-nav" id="mainNav">
+          <button class="nav-link active" data-view="dashboard" data-nav-target="dashboard" id="navLinkDashboard">
+            📊 Dashboard
+          </button>
+          <button class="nav-link" data-view="planner" data-nav-target="planner" id="navLinkPlanner">
+            📅 Planner
+          </button>
+          <button class="nav-link" data-view="add-task" data-nav-target="add-task" id="navLinkAddTask">
+            ➕ Add Task
+          </button>
+        </nav>
+
+        <!-- Header Actions & Student Avatar -->
+        <div class="header-actions">
+          <button class="btn-header-add" data-nav-target="add-task" id="btnHeaderAddTask">
+            <span>+</span> New Task
+          </button>
+          <div class="user-profile" id="userProfileBadge" title="Logged in as Alex (Student)">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <span class="user-name" id="userNameDisplay">Alex</span>
+          </div>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu">
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div class="mobile-nav-drawer" id="mobileNavDrawer">
+        <button class="nav-link active" data-view="dashboard" data-nav-target="dashboard" id="mobileNavLinkDashboard">
+          📊 Dashboard
+        </button>
+        <button class="nav-link" data-view="planner" data-nav-target="planner" id="mobileNavLinkPlanner">
+          📅 Planner
+        </button>
+        <button class="nav-link" data-view="add-task" data-nav-target="add-task" id="mobileNavLinkAddTask">
+          ➕ Add Task
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-wrapper" id="mainAppContent">
+
+      <!-- ========================================================
+           VIEW 1: DASHBOARD
+           ======================================================== -->
+      <section class="view-section active" id="view-dashboard">
+        
+        <!-- Hero / Welcome Banner -->
+        <div class="hero-banner" id="heroBanner">
+          <div class="hero-text">
+            <h2 id="heroGreetingTitle">Good Morning, Alex 👋</h2>
+            <p id="heroSubtitle">Stay organized, keep learning, and never miss an important deadline.</p>
+          </div>
+          <div class="hero-date-badge" id="heroDateBadge">
+            📅 Today
+          </div>
+        </div>
+
+        <!-- 4 Statistics Cards -->
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card" id="statCardTotal">
+            <div class="stat-info">
+              <span class="stat-value" id="statTotalTasks">0</span>
+              <span class="stat-label">Total Tasks</span>
+            </div>
+            <div class="stat-icon total">📚</div>
+          </div>
+
+          <div class="stat-card" id="statCardPending">
+            <div class="stat-info">
+              <span class="stat-value" id="statPendingTasks">0</span>
+              <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-icon pending">⏳</div>
+          </div>
+
+          <div class="stat-card" id="statCardCompleted">
+            <div class="stat-info">
+              <span class="stat-value" id="statCompletedTasks">0</span>
+              <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-icon completed">✅</div>
+          </div>
+
+          <div class="stat-card" id="statCardDueToday">
+            <div class="stat-info">
+              <span class="stat-value" id="statDueToday">0</span>
+              <span class="stat-label">Due Today</span>
+            </div>
+            <div class="stat-icon today">⏰</div>
+          </div>
+        </div>
+
+        <!-- Global Empty State if all tasks are deleted -->
+        <div class="empty-state-box" id="emptyStateGlobal" style="display: none;">
+          <div class="empty-state-emoji">🎉</div>
+          <h3 class="empty-state-title">You're all caught up! 🎉</h3>
+          <p class="empty-state-desc">You don't have any pending tasks. Enjoy your free time or add a new task.</p>
+          <button class="btn-empty-add" data-nav-target="add-task" id="btnEmptyStateAddTask">
+            + Add New Task
+          </button>
+        </div>
+
+        <!-- 2-Column Dashboard Layout -->
+        <div class="dashboard-layout" id="dashboardTasksContainer">
+          
+          <!-- Left / Main Column: Filters & Task Lists -->
+          <div class="dashboard-main-col">
+            
+            <!-- Subject Filter Navigation Bar -->
+            <div class="filter-bar-card" id="subjectFilterBar">
+              <div class="filter-header">
+                <span class="filter-label-title">Filter By Subject</span>
+              </div>
+              <div class="filter-pills-row" id="filterPillsContainer">
+                <button class="filter-pill active" data-subject="All" onclick="setSubjectFilter('All')">All</button>
+                <button class="filter-pill" data-subject="Mathematics" onclick="setSubjectFilter('Mathematics')">Mathematics</button>
+                <button class="filter-pill" data-subject="Science" onclick="setSubjectFilter('Science')">Science</button>
+                <button class="filter-pill" data-subject="English" onclick="setSubjectFilter('English')">English</button>
+                <button class="filter-pill" data-subject="Computer Science" onclick="setSubjectFilter('Computer Science')">Computer Science</button>
+                <button class="filter-pill" data-subject="History" onclick="setSubjectFilter('History')">History</button>
+                <button class="filter-pill" data-subject="Other" onclick="setSubjectFilter('Other')">Other</button>
+              </div>
+            </div>
+
+            <!-- Today's Tasks Section -->
+            <div class="section-box" id="todayTasksSection">
+              <div class="section-header-row">
+                <div class="section-title-wrap">
+                  <h3 class="section-title">Today's Tasks</h3>
+                  <span class="count-badge" id="todayCountBadge">0</span>
+                </div>
+              </div>
+              <div class="task-list" id="todayTasksList">
+                <!-- Today's tasks dynamically rendered by vanilla JS -->
+              </div>
+            </div>
+
+            <!-- Upcoming Tasks Section -->
+            <div class="section-box" id="upcomingTasksSection">
+              <div class="section-header-row">
+                <div class="section-title-wrap">
+                  <h3 class="section-title">Upcoming Tasks</h3>
+                  <span class="count-badge" id="upcomingCountBadge">0</span>
+                </div>
+              </div>
+              <div class="task-list" id="upcomingTasksList">
+                <!-- Upcoming tasks dynamically rendered by vanilla JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right / Sidebar Column: Progress & Exam Reminder -->
+          <aside class="dashboard-side-col">
+            
+            <!-- Progress Section Card -->
+            <div class="progress-card" id="progressCard">
+              <div class="progress-header">
+                <h3 class="progress-title">Your Progress</h3>
+                <span class="progress-percent-badge" id="progressPercentBadge">0% Completed</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+              </div>
+              <div class="progress-text">
+                <span id="progressDetailText">0 of 0 tasks completed</span>
+                <span>📈 Keep it up!</span>
+              </div>
+            </div>
+
+            <!-- Upcoming Exam Reminder Card -->
+            <div class="exam-card" id="upcomingExamCard">
+              <div class="exam-card-header">
+                <span>📝</span> Upcoming Exam
+              </div>
+              <div class="exam-card-title" id="examCardTitle">Physics Midterm</div>
+              <div class="exam-date-info">
+                <span class="exam-date-str" id="examCardDate">📅 September 10, 2026</span>
+                <span class="exam-days-badge" id="examDaysRemaining">10 days remaining</span>
+              </div>
+              <button class="btn-exam-planner" data-nav-target="planner" id="btnExamViewPlanner">
+                View Planner →
+              </button>
+            </div>
+
+            <!-- Quick Tips Card -->
+            <div class="progress-card" style="background: #faf5ff; border-color: #f3e8ff;">
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: #6b21a8; margin-bottom: 0.35rem;">💡 Study Tip</h4>
+              <p style="font-size: 0.84rem; color: #7e22ce; line-height: 1.45;">
+                Tackle high-priority tasks first during your peak energy hours to maximize retention.
+              </p>
+            </div>
+
+          </aside>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================================
+           VIEW 2: PLANNER / CALENDAR
+           ======================================================== -->
+      <section class="view-section" id="view-planner">
+        <div class="planner-container">
+          
+          <div class="planner-header-box">
+            <div class="planner-title-group">
+              <h2>My Planner</h2>
+              <p>View your monthly schedule and deadline breakdown</p>
+            </div>
+            <div class="planner-month-nav">
+              <button class="btn-month-nav" id="btnPrevMonth" title="Previous Month">‹</button>
+              <span class="current-month-label" id="currentMonthLabel">September 2026</span>
+              <button class="btn-month-nav" id="btnNextMonth" title="Next Month">›</button>
+              <button class="btn-today-quick" id="btnTodayMonth">Today</button>
+            </div>
+          </div>
+
+          <div class="planner-layout-grid">
+            <!-- Calendar Card -->
+            <div class="calendar-card" id="calendarCard">
+              <div class="calendar-days-header">
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
+              </div>
+              <div class="calendar-grid" id="calendarGrid">
+                <!-- Calendar day cells dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Selected Date Details Panel -->
+            <div class="day-details-panel" id="dayDetailsPanel">
+              <div class="day-details-header">
+                <h3 class="day-details-title" id="dayDetailsTitle">Tasks for Date</h3>
+              </div>
+              <div class="day-tasks-container" id="dayTasksContainer">
+                <!-- Day specific tasks rendered here -->
+              </div>
+              <button class="btn-add-for-date" data-nav-target="add-task" id="btnAddForSelectedDate">
+                + Add Task for This Date
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================================
+           VIEW 3: ADD TASK PAGE
+           ======================================================== -->
+      <section class="view-section" id="view-add-task">
+        <div class="add-task-container">
+          
+          <div class="form-header-box">
+            <h2>Add New Task</h2>
+            <p>Create an assignment, quiz, exam, project, or personal study milestone.</p>
+          </div>
+
+          <div class="form-card">
+            <form id="addTaskForm">
+              
+              <!-- Task Title -->
+              <div class="form-group">
+                <label for="taskTitle" class="form-label">
+                  Task Title <span class="required-star">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  id="taskTitle" 
+                  class="form-control" 
+                  placeholder="e.g. Complete Mathematics Assignment" 
+                  required 
+                />
+              </div>
+
+              <!-- Subject & Task Type Row -->
+              <div class="form-row-2col">
+                <div class="form-group">
+                  <label for="taskSubject" class="form-label">
+                    Subject <span class="required-star">*</span>
+                  </label>
+                  <select id="taskSubject" class="form-control" required>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+                    <option value="English">English</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="History">History</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="taskType" class="form-label">
+                    Task Type <span class="required-star">*</span>
+                  </label>
+                  <select id="taskType" class="form-control" required>
+                    <option value="Assignment">Assignment</option>
+                    <option value="Quiz">Quiz</option>
+                    <option value="Exam">Exam</option>
+                    <option value="Project">Project</option>
+                    <option value="Study">Study</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Deadline Date & Time Row -->
+              <div class="form-row-2col">
+                <div class="form-group">
+                  <label for="taskDueDate" class="form-label">
+                    Deadline Date <span class="required-star">*</span>
+                  </label>
+                  <input type="date" id="taskDueDate" class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="taskDueTime" class="form-label">
+                    Deadline Time
+                  </label>
+                  <input type="time" id="taskDueTime" class="form-control" value="17:00" />
+                </div>
+              </div>
+
+              <!-- Priority Radio Options -->
+              <div class="form-group">
+                <label class="form-label">
+                  Priority <span class="required-star">*</span>
+                </label>
+                <div class="priority-selector-grid">
+                  <label class="priority-option-label high-option" id="priorityHighLabel">
+                    <input type="radio" name="taskPriority" value="high" />
+                    <span>🔴 High</span>
+                  </label>
+                  <label class="priority-option-label medium-option selected" id="priorityMedLabel">
+                    <input type="radio" name="taskPriority" value="medium" checked />
+                    <span>🟡 Medium</span>
+                  </label>
+                  <label class="priority-option-label low-option" id="priorityLowLabel">
+                    <input type="radio" name="taskPriority" value="low" />
+                    <span>🟢 Low</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Notes Optional Textarea -->
+              <div class="form-group">
+                <label for="taskNotes" class="form-label">
+                  Notes (Optional)
+                </label>
+                <textarea 
+                  id="taskNotes" 
+                  class="form-control" 
+                  placeholder="Add additional notes, textbook chapters, or submission requirements..."
+                ></textarea>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="form-actions-row">
+                <button type="button" class="btn-secondary" data-nav-target="dashboard" id="btnCancelAddTask">
+                  Cancel
+                </button>
+                <button type="submit" class="btn-primary-submit" id="btnSubmitAddTask">
+                  Add Task
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Global Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- App Footer -->
+    <footer class="app-footer" id="appFooter">
+      <div class="footer-content">
+        <span>StudyMate — Student Study Planner</span>
+        <span>Organized for Academic Success</span>
+        <button class="btn-reset-demo" onclick="resetDemoData()" title="Reset sample tasks">
+          ↻ Reset Sample Tasks
+        </button>
+      </div>
+    </footer>
+
+    <!-- Vanilla JavaScript entry point -->
+    <script src="./script.js"></script>
+  </body>
+</html>

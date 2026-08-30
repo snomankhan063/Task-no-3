@@ -1,0 +1,6 @@
+{
+  "name": "StudyMate",
+  "description": "A clean, modern, and responsive Student Study Planner website built with HTML, CSS, and vanilla JavaScript.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
